@@ -37,6 +37,11 @@ jobs:
           moon fmt
           git diff --exit-code
 
+      - name: PII check
+        # 发布前门禁：moonmux 曾把作者联系方式发布到 mooncakes，
+        # mooncakes 不支持删除单个版本，无法撤回。这里强制阻断。
+        run: bash scripts/check_pii.sh --strict
+
       - name: moon test
         run: |
           moon test --target all
@@ -44,3 +49,51 @@ jobs:
       - name: moon test --release
         run: |
           moon test --target all --release
+
+  # 端到端验证：CLI 必须能真实分析源码，且阈值门禁生效。
+  # 单元测试只证明「计数规则对」，CLI 能跑通才证明「能用」。
+  e2e:
+    name: e2e (cli)
+    runs-on: ubuntu-latest
+    continue-on-error: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install MoonBit toolchain
+        uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+
+      - name: Analyze self
+        run: |
+          moon run cmd/main -- --sort --verbose . | tee /tmp/cc.txt
+          grep -q "函数总数" /tmp/cc.txt
+
+      - name: JSON output is valid
+        run: |
+          moon run cmd/main -- --json . > /tmp/cc.json
+          python3 -c "
+          import json
+          d = json.load(open('/tmp/cc.json'))
+          assert 'functions' in d and 'summary' in d
+          assert d['summary']['total_functions'] > 0
+          # 不变量：每个函数的 明细之和 == complexity - 1
+          for f in d['functions']:
+              s = sum(f['decisions'].values())
+              assert s == f['complexity'] - 1, f
+          print('JSON 有效，函数数:', d['summary']['total_functions'])
+          "
+
+      - name: Threshold gate exits 1
+        run: |
+          set +e
+          moon run cmd/main -- --threshold 1 . > /dev/null 2>&1
+          code=$?
+          set -e
+          echo "退出码: $code"
+          test "$code" -eq 1
+
+      - name: Help works
+        run: |
+          moon run cmd/main -- --help | grep -q "圈复杂度"
+
+      - name: PII check
+        run: bash scripts/check_pii.sh --strict

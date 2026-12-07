@@ -1,5 +1,7 @@
-// import {
-//   "username/mooncomplex" @lib,
-// }
+import {
+  "WangYF0829/mooncomplex" @lib,
+  "moonbitlang/x/fs",
+  "moonbitlang/core/env",
+}
 
 pkgtype(kind: "executable")

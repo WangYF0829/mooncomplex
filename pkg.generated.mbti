@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "username/mooncomplex"
+package "WangYF0829/mooncomplex"
 
 import {
   "moonbitlang/core/debug",

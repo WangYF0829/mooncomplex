@@ -1,11 +1,14 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "username/mooncomplex/cmd/main"
+package "WangYF0829/mooncomplex/cmd/main"
 
 // Values
 
 // Errors
 
 // Types and methods
+type FileResult
+
+type Options
 
 // Type aliases
 
