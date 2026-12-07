@@ -65,10 +65,20 @@ jobs:
       - name: Analyze self
         run: |
           # 显式指定 target：moon.mod 的 preferred_target 是 native，
-          # 但 CI 上 native 需要 C 工具链，显式指定避免歧义
-          moon run --target wasm-gc cmd/main -- --sort --verbose . > cc.txt
-          cat cc.txt
-          grep -q "函数总数" cc.txt
+          # 但 CI 上 native 需要 C 工具链，显式指定避免歧义。
+          # 注意：不加 grep 过滤，失败时能直接看到 moon 的原始报错。
+          moon run --target wasm-gc cmd/main -- --sort --verbose . > cc.txt 2>&1
+          echo "--- moon run 退出码: $? ---"
+          echo "--- 输出前 30 行 ---"
+          head -30 cc.txt
+          echo "--- 输出行数: $(wc -l < cc.txt) ---"
+          if ! grep -q "函数总数" cc.txt; then
+            echo "错误: 输出里没有「函数总数」"
+            echo "--- 完整输出 ---"
+            cat cc.txt
+            exit 1
+          fi
+          echo "OK: 自检通过"
 
       - name: JSON output is valid
         run: |
