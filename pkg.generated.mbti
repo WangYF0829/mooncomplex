@@ -1,0 +1,40 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "username/mooncomplex"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/parser/syntax",
+}
+
+// Values
+pub fn analyze_source(String) -> Array[FunctionComplexity]
+
+pub fn count_expr(@syntax.Expr) -> DecisionCounts
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct DecisionCounts {
+  branches : Int32
+  loops : Int32
+  match_cases : Int32
+  catch_cases : Int32
+  guards : Int32
+  logical_ops : Int32
+}
+pub fn DecisionCounts::add(Self, Self) -> Self
+pub fn DecisionCounts::complexity(Self) -> Int32
+pub fn DecisionCounts::empty() -> Self
+pub fn DecisionCounts::total(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FunctionComplexity {
+  name : String
+  complexity : Int32
+  decisions : DecisionCounts
+}
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,5 @@
+// import {
+//   "username/mooncomplex" @lib,
+// }
+
+pkgtype(kind: "executable")
