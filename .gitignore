@@ -4,3 +4,6 @@ target/
 target
 .mooncakes/
 .moonagent/
+# e2e 临时产物
+cc.txt
+cc.json

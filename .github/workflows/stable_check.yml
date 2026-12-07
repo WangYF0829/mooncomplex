@@ -64,15 +64,18 @@ jobs:
 
       - name: Analyze self
         run: |
-          moon run cmd/main -- --sort --verbose . | tee /tmp/cc.txt
-          grep -q "函数总数" /tmp/cc.txt
+          # 显式指定 target：moon.mod 的 preferred_target 是 native，
+          # 但 CI 上 native 需要 C 工具链，显式指定避免歧义
+          moon run --target wasm-gc cmd/main -- --sort --verbose . > cc.txt
+          cat cc.txt
+          grep -q "函数总数" cc.txt
 
       - name: JSON output is valid
         run: |
-          moon run cmd/main -- --json . > /tmp/cc.json
+          moon run --target wasm-gc cmd/main -- --json . > cc.json
           python3 -c "
           import json
-          d = json.load(open('/tmp/cc.json'))
+          d = json.load(open('cc.json'))
           assert 'functions' in d and 'summary' in d
           assert d['summary']['total_functions'] > 0
           # 不变量：每个函数的 明细之和 == complexity - 1
@@ -80,12 +83,13 @@ jobs:
               s = sum(f['decisions'].values())
               assert s == f['complexity'] - 1, f
           print('JSON 有效，函数数:', d['summary']['total_functions'])
+          print('最高复杂度:', d['summary']['max_complexity'])
           "
 
       - name: Threshold gate exits 1
         run: |
           set +e
-          moon run cmd/main -- --threshold 1 . > /dev/null 2>&1
+          moon run --target wasm-gc cmd/main -- --threshold 1 . > /dev/null 2>&1
           code=$?
           set -e
           echo "退出码: $code"
@@ -93,7 +97,7 @@ jobs:
 
       - name: Help works
         run: |
-          moon run cmd/main -- --help | grep -q "圈复杂度"
+          moon run --target wasm-gc cmd/main -- --help | grep -q "圈复杂度"
 
       - name: PII check
         run: bash scripts/check_pii.sh --strict
