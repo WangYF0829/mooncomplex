@@ -62,6 +62,12 @@ jobs:
       - name: Install MoonBit toolchain
         uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
 
+      - name: moon update
+        # 必须显式拉取依赖：`moon run` 需要从 registry 解析
+        # moonbitlang/parser 与 moonbitlang/x，缺这步会报
+        # "module was not found in the registry"（exit 255）
+        run: moon update
+
       - name: Analyze self
         run: |
           # 显式指定 target：moon.mod 的 preferred_target 是 native，
