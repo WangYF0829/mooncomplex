@@ -8,3 +8,7 @@ target
 cc.txt
 cc.json
 help.txt
+
+# 项目申报书含作者真实姓名，仅本地保存、线下提交评审
+# 不进 git（GitHub 公开仓库），也不进 mooncakes 发布包（无法撤回单个版本）
+项目申报书.md

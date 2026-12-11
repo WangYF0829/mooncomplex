@@ -1,0 +1,32 @@
+# mooncomplex 发布包排除清单
+#
+# 参考 moonmux 的 .moonignore。该项目未排除申报书，导致 0.2.0–0.9.1
+# 的发布包含作者个人联系方式，mooncakes 不支持删除单个版本，无法撤回。
+# 这里从源头避免同类问题。
+
+# 构建产物
+_build/
+_*/
+target/
+out/
+tmp/
+
+# 编译产物
+*.wasm
+*.exe
+*.dll
+*.zip
+*.bak
+*.log
+
+# 接口文件由 moon 自动生成，不需入库
+pkg.generated.mbti
+*.mbti
+
+# 本地工具
+.workbuddy/
+
+# ── 隐私相关（重要）──
+# 项目申报书含作者真实姓名，仅用于线下提交评审，
+# 不随 mooncakes 发布包公开（发布包一旦发布无法撤回单个版本）。
+项目申报书.md
